@@ -1,4 +1,6 @@
 <?php
+include "../model/db.php";
+
 $nameError=$passwordError=$emailError=$phoneError=$genderError=
 $deptError=$fileError=$hasError="";
 if (isset($_POST["submit"])) {
@@ -59,36 +61,37 @@ if (isset($_POST["submit"])) {
         $deptError = "Invalid department selection.";
         $hasError=1;
     }
-
-    if (!isset($_FILES["myfile"]) ||
-        $_FILES["myfile"]["error"] == UPLOAD_ERR_NO_FILE) {
-
-        $fileError = "Please upload a photo.";
-        $hasError=1;
-
-    } elseif ($_FILES["myfile"]["error"] != UPLOAD_ERR_OK) {
-
-        $fileError = "File upload failed.";
-        $hasError=1;
-
-    } else {
-
-        $fileType = mime_content_type($_FILES["myfile"]["tmp_name"]);
-
-        if ($fileType != "image/jpeg" && $fileType != "image/png") {
-            $fileError = "Only JPG, JPEG and PNG files are allowed.";
-            $hasError=1;
+ if(empty($_FILES["myfile"]["name"]))
+        {
+            $fileError="please enter a file";
+            $hasError=1; 
         }
-
-        if ($_FILES["myfile"]["size"] > 2 * 1024 * 1024) {
-            $fileError = "File size must not exceed 2 MB.";
-            $hasError=1;
-        }
-    }
+        else
+            {
+                 $filename="../uploads/".time().$_FILES["myfile"]["name"];
+                if(move_uploaded_file($_FILES["myfile"]["tmp_name"],
+                $filename))
+                {
+                   
+                    echo "file uploaded";
+                }
+            }
 
     if (empty($hasError)) {
 
-      header("Location: ../view/submit.php");
+    $mydb = new mydb();
+    $connobj= $mydb->openConn();
+   if( $mydb->insertUser($connobj, "user", $_POST["name"],$_POST["email"],password_hash($password, CRYPT_SHA256),
+    $phone, $gender, $department, $filename))
+    {
+        $mydb->closeConn($connobj);
+header("Location: ../view/submit.php");
+    }
+    else{
+       echo $connobj->error;
+    }
+
+      
     } 
 }
 ?>

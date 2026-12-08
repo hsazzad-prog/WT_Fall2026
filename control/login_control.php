@@ -1,0 +1,31 @@
+<?php
+include "../model/db.php";
+if (isset($_POST["login"])) {
+    if (empty($_POST["email"])) {
+        echo "email can ot be empty";
+    } elseif (empty($_POST["password"])) {
+        echo "password can ot be empty";
+    } else {
+$mydb=new mydb();
+$conobj=$mydb->openConn();
+
+$result= $mydb->checkLogin($conobj,"user",$_POST["email"], $_POST["password"]);
+if($result===true)
+    {
+        header ("Location: ../view/profile.php");
+    }
+    else{
+        echo "user does not exist";
+    }
+$mydb->closeConn($conobj);
+
+
+    }
+
+}
+
+
+
+
+
+?>
