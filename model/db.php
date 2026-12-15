@@ -3,7 +3,7 @@ class mydb
 {
     function openConn()
     {
-        return new mysqli("localhost", "root", "", "wtf");
+        return new mysqli("localhost", "root", "", "wtb");
     }
     function insertUser(
         $conn,
@@ -52,7 +52,11 @@ class mydb
         return $conn->query($sql);
     }
 
-
+    function searchUserByName($conn, $table, $name)
+    {
+        $sql = "SELECT * FROM $table WHERE name='$name'";
+        return $conn->query($sql);
+    }
 
     function closeConn($conn)
     {
